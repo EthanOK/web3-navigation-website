@@ -1,8 +1,13 @@
-export function getToolDescriptionKey(categoryId, toolName) {
+import type { AppLocale } from "./I18nProvider";
+
+export function getToolDescriptionKey(
+  categoryId: string,
+  toolName: string
+): string {
   return `${categoryId}::${toolName}`;
 }
 
-const en = {
+const en: Record<string, string> = {
   "recommended-tools::Block Finder": "Query blocks number by timestamp",
   "recommended-tools::Web3auth Session": "Web3auth Login with Session Id",
   "recommended-tools::Calldata Decoder": "Easily decode Ethereum calldata",
@@ -126,7 +131,7 @@ const en = {
     "The modern analytics platform for effortless insights for web3"
 };
 
-const zhCN = {
+const zhCN: Record<string, string> = {
   "recommended-tools::Block Finder": "按时间戳查询区块高度",
   "recommended-tools::Web3auth Session": "Web3Auth 使用 Session Id 登录",
   "recommended-tools::Calldata Decoder": "轻松解码 Ethereum calldata",
@@ -224,7 +229,7 @@ const zhCN = {
   "ethan-websites::Web3 Umami": "面向 Web3 的现代分析平台"
 };
 
-const zhTW = {
+const zhTW: Record<string, string> = {
   "recommended-tools::Block Finder": "按時間戳查詢區塊高度",
   "recommended-tools::Web3auth Session": "Web3Auth 使用 Session Id 登入",
   "recommended-tools::Calldata Decoder": "輕鬆解碼 Ethereum calldata",
@@ -322,18 +327,18 @@ const zhTW = {
   "ethan-websites::Web3 Umami": "面向 Web3 的現代分析平台"
 };
 
-export const TOOL_DESCRIPTIONS = {
+export const TOOL_DESCRIPTIONS: Record<AppLocale, Record<string, string>> = {
   en,
   "zh-CN": zhCN,
   "zh-TW": zhTW
 };
 
 export function translateToolDescription(
-  locale,
-  categoryId,
-  toolName,
-  fallback
-) {
+  locale: AppLocale,
+  categoryId: string,
+  toolName: string,
+  fallback?: string
+): string {
   const key = getToolDescriptionKey(categoryId, toolName);
   return (
     TOOL_DESCRIPTIONS[locale]?.[key] ??

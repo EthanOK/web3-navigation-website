@@ -11,26 +11,28 @@ import { zhCN } from "./locales/zh-CN";
 import { zhTW } from "./locales/zh-TW";
 import { translateToolDescription } from "./toolDescriptions";
 
-export const APP_LOCALE_KEY = "app-locale";
-export const APP_LOCALES = ["en", "zh-CN", "zh-TW"];
+export type AppLocale = "en" | "zh-CN" | "zh-TW";
 
-const dictionaries = {
+export const APP_LOCALE_KEY = "app-locale";
+export const APP_LOCALES: AppLocale[] = ["en", "zh-CN", "zh-TW"];
+
+const dictionaries: Record<AppLocale, Record<string, string>> = {
   en,
   "zh-CN": zhCN,
   "zh-TW": zhTW
 };
 
-const LOCALE_LABEL_KEYS = {
+const LOCALE_LABEL_KEYS: Record<AppLocale, string> = {
   en: "locale.english",
   "zh-CN": "locale.simplifiedChinese",
   "zh-TW": "locale.traditionalChinese"
 };
 
-export function isAppLocale(value) {
-  return APP_LOCALES.includes(value);
+export function isAppLocale(value: unknown): value is AppLocale {
+  return APP_LOCALES.includes(value as AppLocale);
 }
 
-export function getStoredAppLocale() {
+export function getStoredAppLocale(): AppLocale {
   try {
     const stored = localStorage.getItem(APP_LOCALE_KEY);
     return isAppLocale(stored) ? stored : "en";
@@ -39,13 +41,17 @@ export function getStoredAppLocale() {
   }
 }
 
-export function getDocumentLang(locale) {
+export function getDocumentLang(locale: AppLocale): string {
   if (locale === "zh-CN") return "zh-CN";
   if (locale === "zh-TW") return "zh-TW";
   return "en";
 }
 
-export function translate(locale, key, params) {
+export function translate(
+  locale: AppLocale,
+  key: string,
+  params?: Record<string, string>
+): string {
   const template = dictionaries[locale]?.[key] ?? dictionaries.en[key] ?? key;
   if (!params) return template;
   return Object.entries(params).reduce(
@@ -54,22 +60,29 @@ export function translate(locale, key, params) {
   );
 }
 
-export function getLocaleLabelKey(locale) {
+export function getLocaleLabelKey(locale: AppLocale): string {
   return LOCALE_LABEL_KEYS[locale];
 }
 
-export function getCategoryTitleKey(categoryId) {
+export function getCategoryTitleKey(categoryId: string): string {
   return `category.${categoryId}`;
 }
 
-const I18nContext = createContext(null);
+export interface I18nContextValue {
+  locale: AppLocale;
+  setLocale: (next: AppLocale) => void;
+  t: (key: string, params?: Record<string, string>) => string;
+  tTool: (categoryId: string, toolName: string, fallback: string) => string;
+}
 
-function applyDocumentLocale(locale) {
+const I18nContext = createContext<I18nContextValue | null>(null);
+
+function applyDocumentLocale(locale: AppLocale) {
   document.documentElement.lang = getDocumentLang(locale);
 }
 
-export function I18nProvider({ children }) {
-  const [locale, setLocaleState] = useState(getStoredAppLocale);
+export function I18nProvider({ children }: { children: React.ReactNode }) {
+  const [locale, setLocaleState] = useState<AppLocale>(getStoredAppLocale);
 
   useEffect(() => {
     applyDocumentLocale(locale);
@@ -78,11 +91,11 @@ export function I18nProvider({ children }) {
     } catch {}
   }, [locale]);
 
-  const setLocale = useCallback((next) => {
+  const setLocale = useCallback((next: AppLocale) => {
     setLocaleState(next);
   }, []);
 
-  const value = useMemo(
+  const value = useMemo<I18nContextValue>(
     () => ({
       locale,
       setLocale,
@@ -96,7 +109,7 @@ export function I18nProvider({ children }) {
   return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }
 
-export function useI18n() {
+export function useI18n(): I18nContextValue {
   const ctx = useContext(I18nContext);
   if (!ctx) {
     throw new Error("useI18n must be used within I18nProvider");
