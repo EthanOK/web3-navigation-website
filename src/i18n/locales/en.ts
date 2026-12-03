@@ -1,4 +1,4 @@
-export const en = {
+export const en: Record<string, string> = {
   "locale.language": "Language",
   "locale.english": "English",
   "locale.simplifiedChinese": "简体中文",

@@ -1,5 +1,10 @@
 import React, { useEffect, useRef, useState } from "react";
-import { APP_LOCALES, getLocaleLabelKey, useI18n } from "../i18n";
+import {
+  APP_LOCALES,
+  getLocaleLabelKey,
+  useI18n,
+  type AppLocale
+} from "../i18n";
 
 function LocaleGlobeIcon() {
   return (
@@ -18,12 +23,12 @@ function LocaleGlobeIcon() {
 export default function HeaderLocaleMenu() {
   const { locale, setLocale, t } = useI18n();
   const [open, setOpen] = useState(false);
-  const menuRef = useRef(null);
+  const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!open) return;
-    const onPointerDown = (event) => {
-      if (!menuRef.current?.contains(event.target)) {
+    const onPointerDown = (event: PointerEvent) => {
+      if (!menuRef.current?.contains(event.target as Node)) {
         setOpen(false);
       }
     };
@@ -36,7 +41,7 @@ export default function HeaderLocaleMenu() {
     };
   }, [open]);
 
-  const selectLocale = (next) => {
+  const selectLocale = (next: AppLocale) => {
     setLocale(next);
     setOpen(false);
   };
@@ -69,7 +74,8 @@ export default function HeaderLocaleMenu() {
               role="option"
               aria-selected={locale === code}
               className={
-                "app-header-locale-option" + (locale === code ? " is-active" : "")
+                "app-header-locale-option" +
+                (locale === code ? " is-active" : "")
               }
               onClick={() => selectLocale(code)}
             >

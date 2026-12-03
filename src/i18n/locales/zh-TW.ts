@@ -1,4 +1,4 @@
-export const zhTW = {
+export const zhTW: Record<string, string> = {
   "locale.language": "語言",
   "locale.english": "English",
   "locale.simplifiedChinese": "简体中文",

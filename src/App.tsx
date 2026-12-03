@@ -1,12 +1,19 @@
 import React, { useState, useRef, useEffect } from "react";
-import { categoriesDatas } from "./categories/categories";
+import { categoriesDatas, type Category } from "./categories/categories";
 import { CRYPTO_IDS } from "./constants/crypto";
 import HeaderLocaleMenu from "./components/HeaderLocaleMenu";
 import { getCategoryTitleKey, useI18n } from "./i18n";
 
+interface Ticker {
+  symbol: string;
+  name: string;
+  price: number;
+  change: number;
+}
+
 let cryptoInitialFetchDone = false;
 
-function getToolDisplayUrl(link) {
+function getToolDisplayUrl(link: string): string {
   try {
     return new URL(link).hostname.replace(/^www\./, "");
   } catch {
@@ -19,7 +26,7 @@ function App() {
   const [categories] = useState(categoriesDatas);
   const [activeCategory, setActiveCategory] = useState(categories[0].id);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [theme, setTheme] = useState(() => {
+  const [theme, setTheme] = useState<"light" | "dark">(() => {
     try {
       const saved = localStorage.getItem("theme");
       return saved === "light" || saved === "dark" ? saved : "dark";
@@ -27,13 +34,19 @@ function App() {
       return "dark";
     }
   });
-  const [tickers, setTickers] = useState([]);
-  const mainContentRef = useRef(null);
+  const [tickers, setTickers] = useState<Ticker[]>([]);
+  const mainContentRef = useRef<HTMLDivElement>(null);
   const tickerRowA = tickers.filter((_, idx) => idx % 2 === 0);
   const tickerRowB = tickers.filter((_, idx) => idx % 2 === 1);
   const marqueeRepeat = 6;
-  const tickerRowARepeated = Array.from({ length: marqueeRepeat }, () => tickerRowA).flat();
-  const tickerRowBRepeated = Array.from({ length: marqueeRepeat }, () => tickerRowB).flat();
+  const tickerRowARepeated = Array.from(
+    { length: marqueeRepeat },
+    () => tickerRowA
+  ).flat();
+  const tickerRowBRepeated = Array.from(
+    { length: marqueeRepeat },
+    () => tickerRowB
+  ).flat();
 
   useEffect(() => {
     const fetchPrices = async () => {
@@ -48,7 +61,7 @@ function App() {
             symbol,
             name,
             price: data[id]?.usd ?? 0,
-            change: data[id]?.usd_24h_change ?? 0,
+            change: data[id]?.usd_24h_change ?? 0
           }))
         );
       } catch {
@@ -57,7 +70,7 @@ function App() {
             symbol,
             name,
             price: 0,
-            change: 0,
+            change: 0
           }))
         );
       }
@@ -70,7 +83,7 @@ function App() {
     return () => clearInterval(interval);
   }, []);
 
-  const handleCategoryClick = (category) => {
+  const handleCategoryClick = (category: Category) => {
     setActiveCategory(category.id);
     setSidebarOpen(false);
 
@@ -131,7 +144,7 @@ function App() {
 
   const toolCount = categories.reduce((acc, c) => acc + c.tools.length, 0);
 
-  const getLocalizedCategoryTitle = (category) => {
+  const getLocalizedCategoryTitle = (category: Category) => {
     const key = getCategoryTitleKey(category.id);
     const translated = t(key);
     return translated === key ? category.title : translated;
@@ -142,7 +155,11 @@ function App() {
       <div className="app-backdrop" />
 
       <div className="app-layout">
-        <button className="menu-icon" onClick={toggleSidebar} aria-label={t("nav.toggle")}>
+        <button
+          className="menu-icon"
+          onClick={toggleSidebar}
+          aria-label={t("nav.toggle")}
+        >
           <span>☰</span>
         </button>
 
@@ -156,9 +173,15 @@ function App() {
 
         <aside className={`sidebar ${sidebarOpen ? "open" : ""}`}>
           <div className="sidebar-header">
-            <img src="/logo.png" alt={t("sidebar.titleMain")} className="brand-logo" />
+            <img
+              src="/logo.png"
+              alt={t("sidebar.titleMain")}
+              className="brand-logo"
+            />
             <div className="sidebar-title">
-              <span className="sidebar-title-main">{t("sidebar.titleMain")}</span>
+              <span className="sidebar-title-main">
+                {t("sidebar.titleMain")}
+              </span>
               <span className="sidebar-title-sub">{t("sidebar.titleSub")}</span>
             </div>
           </div>
@@ -201,18 +224,25 @@ function App() {
             <div className="crypto-tickers-marquee">
               <div className="crypto-tickers-row">
                 <div className="crypto-tickers-track crypto-tickers-track--a">
-                  {tickerRowARepeated.map((t, i) => (
-                    <div key={`${t.symbol}-a-${i}`} className="crypto-ticker">
-                      <span className="crypto-ticker-symbol">{t.symbol}</span>
+                  {tickerRowARepeated.map((ticker, i) => (
+                    <div
+                      key={`${ticker.symbol}-a-${i}`}
+                      className="crypto-ticker"
+                    >
+                      <span className="crypto-ticker-symbol">
+                        {ticker.symbol}
+                      </span>
                       <span className="crypto-ticker-price">
-                        {t.price
-                          ? `$${t.price >= 1 ? t.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : t.price.toFixed(4)}`
+                        {ticker.price
+                          ? `$${ticker.price >= 1 ? ticker.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ticker.price.toFixed(4)}`
                           : "—"}
                       </span>
                       <span
-                        className={`crypto-ticker-change ${t.change >= 0 ? "up" : "down"}`}
+                        className={`crypto-ticker-change ${ticker.change >= 0 ? "up" : "down"}`}
                       >
-                        {t.price ? `${t.change >= 0 ? "+" : ""}${t.change?.toFixed(2)}%` : ""}
+                        {ticker.price
+                          ? `${ticker.change >= 0 ? "+" : ""}${ticker.change?.toFixed(2)}%`
+                          : ""}
                       </span>
                     </div>
                   ))}
@@ -221,18 +251,25 @@ function App() {
 
               <div className="crypto-tickers-row">
                 <div className="crypto-tickers-track crypto-tickers-track--b">
-                  {tickerRowBRepeated.map((t, i) => (
-                    <div key={`${t.symbol}-b-${i}`} className="crypto-ticker">
-                      <span className="crypto-ticker-symbol">{t.symbol}</span>
+                  {tickerRowBRepeated.map((ticker, i) => (
+                    <div
+                      key={`${ticker.symbol}-b-${i}`}
+                      className="crypto-ticker"
+                    >
+                      <span className="crypto-ticker-symbol">
+                        {ticker.symbol}
+                      </span>
                       <span className="crypto-ticker-price">
-                        {t.price
-                          ? `$${t.price >= 1 ? t.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : t.price.toFixed(4)}`
+                        {ticker.price
+                          ? `$${ticker.price >= 1 ? ticker.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : ticker.price.toFixed(4)}`
                           : "—"}
                       </span>
                       <span
-                        className={`crypto-ticker-change ${t.change >= 0 ? "up" : "down"}`}
+                        className={`crypto-ticker-change ${ticker.change >= 0 ? "up" : "down"}`}
                       >
-                        {t.price ? `${t.change >= 0 ? "+" : ""}${t.change?.toFixed(2)}%` : ""}
+                        {ticker.price
+                          ? `${ticker.change >= 0 ? "+" : ""}${ticker.change?.toFixed(2)}%`
+                          : ""}
                       </span>
                     </div>
                   ))}
@@ -247,17 +284,36 @@ function App() {
                 className="theme-toggle"
                 onClick={toggleTheme}
                 aria-label={
-                  theme === "dark" ? t("theme.switchToLight") : t("theme.switchToDark")
+                  theme === "dark"
+                    ? t("theme.switchToLight")
+                    : t("theme.switchToDark")
                 }
               >
                 <span className="theme-toggle-icon" aria-hidden>
                   {theme === "dark" ? (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.75"
+                      strokeLinecap="round"
+                    >
                       <circle cx="12" cy="12" r="3.5" />
                       <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
                     </svg>
                   ) : (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <svg
+                      width="20"
+                      height="20"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    >
                       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
                     </svg>
                   )}
@@ -272,13 +328,17 @@ function App() {
                 <section
                   key={category.id}
                   id={category.id}
-                  style={{ "--section-i": sectionIndex }}
+                  style={{ "--section-i": sectionIndex } as React.CSSProperties}
                 >
                   <div className="category-section-header">
-                    <h2 className="category-title">{getLocalizedCategoryTitle(category)}</h2>
+                    <h2 className="category-title">
+                      {getLocalizedCategoryTitle(category)}
+                    </h2>
                     <span className="category-count">
                       {category.tools.length}{" "}
-                      {category.tools.length > 1 ? t("links.other") : t("links.one")}
+                      {category.tools.length > 1
+                        ? t("links.other")
+                        : t("links.one")}
                     </span>
                   </div>
 
@@ -287,7 +347,7 @@ function App() {
                       <article
                         key={tool.name}
                         className="tool-item"
-                        style={{ "--item-i": toolIndex }}
+                        style={{ "--item-i": toolIndex } as React.CSSProperties}
                       >
                         <a
                           className="tool-link"
@@ -306,7 +366,9 @@ function App() {
                           </div>
                           <div className="tool-meta">
                             <h3 className="tool-title">{tool.name}</h3>
-                            <span className="tool-url">{getToolDisplayUrl(tool.link)}</span>
+                            <span className="tool-url">
+                              {getToolDisplayUrl(tool.link)}
+                            </span>
                           </div>
                         </a>
                         {tool.description && (

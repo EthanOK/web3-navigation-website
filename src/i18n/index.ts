@@ -1,3 +1,4 @@
+export type { AppLocale } from "./I18nProvider";
 export {
   APP_LOCALE_KEY,
   APP_LOCALES,
